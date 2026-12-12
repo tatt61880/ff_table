@@ -86,11 +86,14 @@
 
   function settingsChanged() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        base: state.base,
-        includeZero: state.includeZero,
-        practice: state.practice,
-      }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          base: state.base,
+          includeZero: state.includeZero,
+          practice: state.practice,
+        }),
+      );
     } catch {
       // 保存できなくても、このページ内での設定変更は反映する。
     }
@@ -224,10 +227,18 @@
     let column = Number(button.dataset.column);
     const first = state.includeZero ? 0 : 1;
     switch (event.key) {
-      case 'ArrowUp': row--; break;
-      case 'ArrowDown': row++; break;
-      case 'ArrowLeft': column--; break;
-      case 'ArrowRight': column++; break;
+      case 'ArrowUp':
+        row--;
+        break;
+      case 'ArrowDown':
+        row++;
+        break;
+      case 'ArrowLeft':
+        column--;
+        break;
+      case 'ArrowRight':
+        column++;
+        break;
       case 'Home':
         column = first;
         if (event.ctrlKey) row = first;
@@ -242,7 +253,8 @@
         event.preventDefault();
         if (!event.repeat) toggleAnswer();
         return;
-      default: return;
+      default:
+        return;
     }
     event.preventDefault();
     row = Math.max(first, Math.min(15, row));
