@@ -1,24 +1,33 @@
 # FF表
 
-16進数の掛け算表です。
+16進数の掛け算表です。選んだマスの計算を16進数と10進数で見比べたり、答えを隠して練習したりできます。
 
-公開ページ：<https://tatt61880.github.io/ff_table/>
+[FF表を開く](https://tatt61880.github.io/ff_table/)
 
 ## 使い方
 
-`index.html` をブラウザーで開くと使えます。操作方法はページ内の説明を参照してください。
+- Aの行とBの列が交わるマスを選ぶと、16進数の `A × B = 6E` と10進数の `10 × 11 = 110` を確認できます。
+- 「16進数」「10進数」で表全体の表示を切り替えられます。「0の段を表示」で0の行と列も加えられます。
+- 「暗記モード」ではマスを選び、「答えを見る」を押します。表の上では矢印キーで移動し、Enterまたはスペースで答えの表示を切り替えられます。別のマスに移ると答えは再び隠れます。
 
-## 開発・確認
+ブラウザの `localStorage` が使える場合は、進数、0の段の表示、暗記モードの設定を保存します。
 
-```sh
+## 開発と確認
+
+[index.html](index.html) をブラウザで開くと、オフラインでも使えます。
+表の生成、キー操作、設定の保存は [src/main.js](src/main.js)、表の見出しの固定や印刷時のレイアウトは [css/main.css](css/main.css) で扱います。
+
+```
 npm ci
 npx playwright install chromium
 npm run lint
 npm test
 ```
 
-Linuxでブラウザーのシステム依存が不足している場合は、`npx playwright install --with-deps chromium` を使用してください。
+Linuxでブラウザの動作に必要なライブラリが不足している場合は、`npx playwright install --with-deps chromium` を使用してください。
 
+`npm run lint` は静的検査に加えて自動修正と整形も行います。
+[Playwrightのテスト](tests/table.test.cjs) では、全マスの計算結果、暗記モードの操作、設定の復元、狭い画面や印刷時の表示などを確認します。
 依存関係は [package.json](package.json)、CIの実行環境と手順は [ワークフロー](.github/workflows/check.yml) を参照してください。
 
 ## 作者
