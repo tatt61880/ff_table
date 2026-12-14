@@ -224,7 +224,11 @@ test('works when opened directly without a server or internet', async () => {
 });
 
 test('print layout includes the entire table without an inner scroll area', async () => {
+  await page.locator('.base-options label:has(input[value="10"])').click();
+  await page.locator('#include-zero').check();
   await page.emulateMedia({ media: 'print' });
+  assert.equal(await page.locator('.subtitle').textContent(), '10進数の掛け算表');
+  assert.match(await page.locator('.intro').textContent(), /0〜15の掛け算/);
   const dimensions = await page.locator('#table-scroll').evaluate((element) => ({
     height: element.clientHeight, content: element.scrollHeight,
     width: element.clientWidth, contentWidth: element.scrollWidth,

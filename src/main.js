@@ -159,7 +159,10 @@
     fragment.appendChild(body);
     elems.table.replaceChildren(fragment);
     elems.table.classList.toggle('practice-mode', state.practice);
-    document.getElementById('table-description').textContent = `${format(first)}〜${format(15)}の掛け算`;
+    const range = `${format(first)}〜${format(15)}の掛け算`;
+    document.getElementById('table-description').textContent = range;
+    document.querySelector('.subtitle').textContent = caption.textContent;
+    document.querySelector('.intro').textContent = `九九の、その先へ。${range}を見て・選んで・覚える。`;
     document.getElementById('practice-help').hidden = !state.practice;
     elems.reveal.hidden = !state.practice;
     for (const cell of cells) updateCell(cell);
