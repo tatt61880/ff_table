@@ -233,3 +233,14 @@ test('print layout includes the entire table without an inner scroll area', asyn
   assert.equal(dimensions.width, dimensions.contentWidth);
   assert.equal(await page.locator('.toolbar').isVisible(), false);
 });
+
+test('scrolling to a keyboard selection keeps its equation until the pointer moves', async () => {
+  await page.setViewportSize({ width: 390, height: 750 });
+  await cell(3, 3).hover();
+  await cell(1, 1).focus();
+  await page.keyboard.press('Control+End');
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await page.locator('#equation').textContent(), 'F × F = E1');
+  await cell(14, 14).hover();
+  assert.equal(await page.locator('#equation').textContent(), 'E × E = C4');
+});

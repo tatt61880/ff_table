@@ -13,6 +13,8 @@
   const elems = {};
   const cells = [];
   const headings = [];
+  let highlightedRow;
+  let highlightedColumn;
 
   window.addEventListener('DOMContentLoaded', init, false);
 
@@ -61,7 +63,7 @@
       if (button) selectCell(Number(button.dataset.row), Number(button.dataset.column));
     });
     elems.table.addEventListener('keydown', onKeyDown);
-    elems.table.addEventListener('pointerover', (event) => {
+    elems.table.addEventListener('pointermove', (event) => {
       const button = event.target.closest('button[data-row]');
       if (!state.practice && event.pointerType === 'mouse' && button) {
         highlight(Number(button.dataset.row), Number(button.dataset.column));
@@ -117,6 +119,7 @@
     fragment.appendChild(caption);
     cells.length = 0;
     headings.length = 0;
+    highlightedRow = null;
 
     const head = document.createElement('thead');
     const headerRow = document.createElement('tr');
@@ -160,7 +163,8 @@
     document.getElementById('table-description').textContent = `${format(first)}〜${format(15)}の掛け算`;
     document.getElementById('practice-help').hidden = !state.practice;
     elems.reveal.hidden = !state.practice;
-    updateCells();
+    for (const cell of cells) updateCell(cell);
+    updateAnswerButton();
     highlight(state.row, state.column);
   }
 
@@ -174,21 +178,30 @@
     return th;
   }
 
-  function updateCells() {
-    for (const { row, column, button, cell } of cells) {
-      const selected = row === state.row && column === state.column;
-      const visible = !state.practice || (selected && state.revealed);
-      button.textContent = visible ? format(row * column) : '?';
-      button.setAttribute('aria-label', `${state.base}進数：${equation(row, column, state.base, visible)}`);
-      button.setAttribute('aria-pressed', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-      cell.classList.toggle('is-selected', selected);
-    }
+  function cellAt(row, column) {
+    const first = state.includeZero ? 0 : 1;
+    return cells[(row - first) * (16 - first) + column - first];
+  }
+
+  function updateCell({ row, column, button, cell }) {
+    const selected = row === state.row && column === state.column;
+    const visible = !state.practice || (selected && state.revealed);
+    button.textContent = visible ? format(row * column) : '?';
+    button.setAttribute('aria-label', `${state.base}進数：${equation(row, column, state.base, visible)}`);
+    button.setAttribute('aria-pressed', String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    cell.classList.toggle('is-selected', selected);
+  }
+
+  function updateAnswerButton() {
     elems.reveal.textContent = state.revealed ? '答えを隠す' : '答えを見る';
     elems.reveal.setAttribute('aria-expanded', String(state.revealed));
   }
 
   function highlight(row, column) {
+    if (row === highlightedRow && column === highlightedColumn) return;
+    highlightedRow = row;
+    highlightedColumn = column;
     for (const item of cells) {
       item.cell.classList.toggle('is-crosshair', item.row === row || item.column === column);
       item.cell.classList.toggle('is-current', item.row === row && item.column === column);
@@ -206,17 +219,26 @@
   }
 
   function selectCell(row, column) {
-    if (row !== state.row || column !== state.column) state.revealed = false;
+    if (row === state.row && column === state.column) {
+      highlight(row, column);
+      return;
+    }
+    const previous = cellAt(state.row, state.column);
+    state.revealed = false;
     state.row = row;
     state.column = column;
-    updateCells();
+    updateCell(previous);
+    updateCell(cellAt(row, column));
+    updateAnswerButton();
     highlight(row, column);
   }
 
   function toggleAnswer() {
     if (!state.practice) return;
     state.revealed = !state.revealed;
-    updateCells();
+    updateCell(cellAt(state.row, state.column));
+    updateAnswerButton();
+    highlightedRow = null;
     highlight(state.row, state.column);
   }
 
@@ -259,8 +281,8 @@
     event.preventDefault();
     row = Math.max(first, Math.min(15, row));
     column = Math.max(first, Math.min(15, column));
-    selectCell(row, column);
-    const target = cells.find((item) => item.row === row && item.column === column).button;
+    const target = cellAt(row, column).button;
+    if (target === button) highlight(row, column);
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
