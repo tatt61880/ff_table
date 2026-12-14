@@ -33,26 +33,12 @@
     elems.practice.checked = state.practice;
     elems.bases.forEach((input) => {
       input.checked = Number(input.value) === state.base;
-      input.addEventListener('change', () => {
-        state.base = Number(input.value);
-        settingsChanged();
-      });
+      input.addEventListener('change', settingsChanged);
     });
-    elems.zero.addEventListener('change', () => {
-      state.includeZero = elems.zero.checked;
-      const minimum = state.includeZero ? 0 : 1;
-      const row = Math.max(minimum, state.row);
-      const column = Math.max(minimum, state.column);
-      if (row !== state.row || column !== state.column) state.revealed = false;
-      state.row = row;
-      state.column = column;
-      settingsChanged();
-    });
-    elems.practice.addEventListener('change', () => {
-      state.practice = elems.practice.checked;
-      state.revealed = false;
-      settingsChanged();
-    });
+    elems.zero.addEventListener('change', settingsChanged);
+    elems.practice.addEventListener('change', settingsChanged);
+    // ブラウザが設定を復元してから、表と計算式を同期する。
+    window.addEventListener('pageshow', () => requestAnimationFrame(syncSettings));
     elems.reveal.addEventListener('click', toggleAnswer);
     elems.table.addEventListener('click', (event) => {
       const button = event.target.closest('button[data-row]');
@@ -86,7 +72,21 @@
     }
   }
 
+  function syncSettings() {
+    const base = Number(document.querySelector('input[name="base"]:checked')?.value);
+    if (base === state.base && elems.zero.checked === state.includeZero && elems.practice.checked === state.practice) return;
+    if (base === 10 || base === 16) state.base = base;
+    state.includeZero = elems.zero.checked;
+    const first = state.includeZero ? 0 : 1;
+    if (state.row < first || state.column < first || state.practice !== elems.practice.checked) state.revealed = false;
+    state.row = Math.max(first, state.row);
+    state.column = Math.max(first, state.column);
+    state.practice = elems.practice.checked;
+    renderTable();
+  }
+
   function settingsChanged() {
+    syncSettings();
     try {
       localStorage.setItem(
         STORAGE_KEY,
@@ -99,7 +99,6 @@
     } catch {
       // 保存できなくても、このページ内での設定変更は反映する。
     }
-    renderTable();
   }
 
   function format(value, base = state.base) {

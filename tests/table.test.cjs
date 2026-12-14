@@ -244,3 +244,16 @@ test('scrolling to a keyboard selection keeps its equation until the pointer mov
   await cell(14, 14).hover();
   assert.equal(await page.locator('#equation').textContent(), 'E × E = C4');
 });
+
+test('form restoration after pageshow updates the whole practice table', async () => {
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('pageshow'));
+    document.querySelector('input[value="10"]').checked = true;
+    document.querySelector('#practice-mode').checked = true;
+    document.querySelector('#include-zero').checked = true;
+  });
+  await page.waitForFunction(() => document.querySelector('.cell-button')?.textContent === '?');
+  assert.equal(await page.locator('.cell-button').count(), 256);
+  assert.equal(await page.locator('#equation-label').textContent(), '10進数 · 暗記モード');
+  assert.equal(await cell(15, 15).textContent(), '?');
+});
