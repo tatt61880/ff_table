@@ -261,3 +261,15 @@ test('form restoration after pageshow updates the whole practice table', async (
   assert.equal(await page.locator('#equation-label').textContent(), '10進数 · 暗記モード');
   assert.equal(await cell(15, 15).textContent(), '?');
 });
+
+test('pressing the same cell again toggles the answer, selecting a new one does not', async () => {
+  await page.locator('#practice-mode').check();
+  await cell(3, 7).click();
+  assert.equal(await cell(3, 7).textContent(), '?');
+  await cell(3, 7).click();
+  assert.equal(await cell(3, 7).textContent(), '15');
+  await cell(3, 7).click();
+  assert.equal(await cell(3, 7).textContent(), '?');
+  await cell(4, 7).click();
+  assert.equal(await cell(4, 7).textContent(), '?');
+});

@@ -40,9 +40,21 @@
     // ブラウザが設定を復元してから、表と計算式を同期する。
     window.addEventListener('pageshow', () => requestAnimationFrame(syncSettings));
     elems.reveal.addEventListener('click', toggleAnswer);
+    // focusin で選択が変わる前に、同じマスをもう一度押したかを記録する。
+    let pressedSelection = null;
+    elems.table.addEventListener('pointerdown', (event) => {
+      const button = event.target.closest('button[data-row]');
+      pressedSelection = event.isPrimary && event.button === 0 && button?.getAttribute('aria-pressed') === 'true' ? button : null;
+    });
+    elems.table.addEventListener('pointercancel', () => {
+      pressedSelection = null;
+    });
     elems.table.addEventListener('click', (event) => {
       const button = event.target.closest('button[data-row]');
+      const repeat = button && pressedSelection === button && event.detail > 0;
+      pressedSelection = null;
       if (button) selectCell(Number(button.dataset.row), Number(button.dataset.column));
+      if (repeat) toggleAnswer();
     });
     elems.table.addEventListener('focusin', (event) => {
       const button = event.target.closest('button[data-row]');
