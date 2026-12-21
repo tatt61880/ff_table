@@ -323,3 +323,20 @@ test('toggling zero keeps a selected cell in place inside the scroller', async (
     assert.ok(Math.abs(x - before[0]) <= 1 && Math.abs(y - before[1]) <= 1);
   }
 });
+
+test('scrolling updates the hovered equation until the keyboard takes over', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await cell(2, 2).hover();
+  const scroll = (left) => page.locator('#table-scroll').evaluate(async (view, value) => {
+    view.scrollLeft = value;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, left);
+  await scroll(76);
+  assert.equal(await page.locator('#equation').textContent(), '2 × 4 = 8');
+  await cell(2, 4).focus();
+  await page.keyboard.press('ArrowRight');
+  await scroll(0);
+  assert.equal(await page.locator('#equation').textContent(), '2 × 5 = A');
+  await cell(2, 3).hover();
+  assert.equal(await page.locator('#equation').textContent(), '2 × 3 = 6');
+});

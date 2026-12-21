@@ -15,6 +15,7 @@
   const headings = [];
   let highlightedRow;
   let highlightedColumn;
+  let mouse = null;
 
   window.addEventListener('DOMContentLoaded', init, false);
 
@@ -59,16 +60,31 @@
     });
     elems.table.addEventListener('focusin', (event) => {
       const button = event.target.closest('button[data-row]');
-      if (button) selectCell(Number(button.dataset.row), Number(button.dataset.column));
+      if (!button) return;
+      if (mouse && button.matches(':focus-visible')) mouse.active = false;
+      selectCell(Number(button.dataset.row), Number(button.dataset.column));
     });
     elems.table.addEventListener('keydown', onKeyDown);
-    elems.table.addEventListener('pointermove', (event) => {
-      const button = event.target.closest('button[data-row]');
-      if (!state.practice && event.pointerType === 'mouse' && button) {
-        highlight(Number(button.dataset.row), Number(button.dataset.column));
-      }
+    document.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const { clientX: x, clientY: y } = event;
+      // スクロール後に同じ座標のイベントが届いても、キーで選んだマスを優先する。
+      if (mouse?.x === x && mouse.y === y) return;
+      mouse = { x, y, active: true };
+      highlightUnderMouse(event.target);
     });
-    elems.table.addEventListener('pointerleave', () => highlight(state.row, state.column));
+    document.documentElement.addEventListener('pointerleave', () => {
+      mouse = null;
+      highlight(state.row, state.column);
+    });
+    // 表の中だけでなく、ページ全体のスクロールでもマウスの下のマスが変わる。
+    document.addEventListener(
+      'scroll',
+      () => {
+        if (mouse?.active && !state.practice) highlightUnderMouse(document.elementFromPoint(mouse.x, mouse.y));
+      },
+      true,
+    );
     renderTable();
     document.getElementById('table-app').hidden = false;
   }
@@ -244,6 +260,13 @@
       : '答えを考えてから、確認してみましょう。';
   }
 
+  function highlightUnderMouse(target) {
+    if (state.practice) return;
+    const button = target?.closest('button[data-row]');
+    if (button) highlight(Number(button.dataset.row), Number(button.dataset.column));
+    else highlight(state.row, state.column);
+  }
+
   function selectCell(row, column) {
     if (row === state.row && column === state.column) {
       highlight(row, column);
@@ -305,6 +328,7 @@
         return;
     }
     event.preventDefault();
+    if (mouse) mouse.active = false;
     row = Math.max(first, Math.min(15, row));
     column = Math.max(first, Math.min(15, column));
     const target = cellAt(row, column).button;
