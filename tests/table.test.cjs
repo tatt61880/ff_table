@@ -13,6 +13,10 @@ const assets = {
   '/images/apple-touch-icon.png': ['images/apple-touch-icon.png', 'image/png'],
   '/src/main.js': ['src/main.js', 'application/javascript'],
   '/css/main.css': ['css/main.css', 'text/css'],
+  '/images/tatt61880.png': ['images/tatt61880.png', 'image/png'],
+  '/images/x.svg': ['images/x.svg', 'image/svg+xml'],
+  '/images/bluesky.svg': ['images/bluesky.svg', 'image/svg+xml'],
+  '/images/github.svg': ['images/github.svg', 'image/svg+xml'],
   '/images/favicon.png': ['images/favicon.png', 'image/png'],
 };
 const settingKey = 'ff-table-settings-v1';
@@ -218,11 +222,22 @@ test('narrow layouts scroll the table, keep headers visible, and never overflow 
 });
 
 test('works when opened directly without a server or internet', async () => {
-  await context.setOffline(true);
+  const requests = [];
+  await context.route(/^https?:/, (route) => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  // WebKit の setOffline(true) は file: の読み込みも止めるため、HTTP(S) の遮断だけで確認する。
+  if (browser.browserType().name() !== 'webkit') await context.setOffline(true);
   await page.goto(pathToFileURL(join(root, 'index.html')).href);
+  const logos = await page.locator('.profile-links .account img').evaluateAll((images) =>
+    images.map((image) => image.complete && image.naturalWidth > 0 ? image.currentSrc : null)
+  );
+  assert.deepEqual(logos, ['x.svg', 'bluesky.svg', 'github.svg'].map((name) => pathToFileURL(join(root, 'images', name)).href));
   assert.equal(await cell(15, 15).textContent(), 'E1');
   await page.locator('#practice-mode').check();
   assert.equal(await cell(15, 15).textContent(), '?');
+  assert.deepEqual(requests, []);
 });
 
 test('print layout includes the entire table without an inner scroll area', async () => {

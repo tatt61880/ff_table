@@ -33,3 +33,7 @@ Linuxでブラウザの動作に必要なライブラリが不足している場
 ## 作者
 
 [Tatt（たっと） @tatt61880](https://twitter.com/tatt61880)
+
+## 作者欄のロゴ
+
+[X](https://about.x.com/ja/who-we-are/brand-toolkit)、[Bluesky](https://bsky.social/about/support/icons)、[GitHub](https://brand.github.com/foundations/logo) のロゴの権利は各社に帰属します。
