@@ -9,6 +9,8 @@ const playwright = require('playwright');
 const root = join(__dirname, '..');
 const assets = {
   '/': ['index.html', 'text/html'],
+  '/src/header.js': ['src/header.js', 'application/javascript'],
+  '/images/apple-touch-icon.png': ['images/apple-touch-icon.png', 'image/png'],
   '/src/main.js': ['src/main.js', 'application/javascript'],
   '/css/main.css': ['css/main.css', 'text/css'],
   '/images/favicon.png': ['images/favicon.png', 'image/png'],
