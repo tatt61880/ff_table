@@ -20,6 +20,7 @@
 
   function init() {
     elems.table = document.getElementById('multiplication-table');
+    elems.scroll = document.getElementById('table-scroll');
     elems.equation = document.getElementById('equation');
     elems.equationLabel = document.getElementById('equation-label');
     elems.comparison = document.getElementById('comparison');
@@ -87,6 +88,11 @@
   function syncSettings() {
     const base = Number(document.querySelector('input[name="base"]:checked')?.value);
     if (base === state.base && elems.zero.checked === state.includeZero && elems.practice.checked === state.practice) return;
+    // 表の左上を基準に、再描画前の選択マスの表示位置を保つ。
+    const selected = cellAt(state.row, state.column).cell;
+    const left = selected.offsetLeft - elems.scroll.scrollLeft;
+    const top = selected.offsetTop - elems.scroll.scrollTop;
+    const inView = left >= selected.parentElement.cells[0].offsetWidth && left + selected.offsetWidth <= elems.scroll.clientWidth;
     if (base === 10 || base === 16) state.base = base;
     state.includeZero = elems.zero.checked;
     const first = state.includeZero ? 0 : 1;
@@ -95,6 +101,12 @@
     state.column = Math.max(first, state.column);
     state.practice = elems.practice.checked;
     renderTable();
+    const current = cellAt(state.row, state.column).cell;
+    // 0の段を外すと列幅が広がるため、両端では行見出しと右端の間に収める。
+    const minLeft = current.parentElement.cells[0].offsetWidth;
+    const maxLeft = elems.scroll.clientWidth - current.offsetWidth;
+    elems.scroll.scrollLeft = current.offsetLeft - (inView ? Math.max(minLeft, Math.min(maxLeft, left)) : left);
+    elems.scroll.scrollTop = current.offsetTop - top;
   }
 
   function settingsChanged() {

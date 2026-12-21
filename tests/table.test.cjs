@@ -306,3 +306,20 @@ test('a keyboard focus ring scrolls behind the sticky row header', async () => {
   });
   assert.ok(header);
 });
+
+test('toggling zero keeps a selected cell in place inside the scroller', async () => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await cell(1, 1).focus();
+  await page.keyboard.press('Control+End');
+  const position = () => cell(15, 15).evaluate((button) => {
+    const view = document.getElementById('table-scroll').getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    return [box.right - view.left, box.bottom - view.top];
+  });
+  const before = await position();
+  for (const checked of [true, false]) {
+    await page.locator('#include-zero').setChecked(checked);
+    const [x, y] = await position();
+    assert.ok(Math.abs(x - before[0]) <= 1 && Math.abs(y - before[1]) <= 1);
+  }
+});
