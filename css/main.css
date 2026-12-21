@@ -350,7 +350,6 @@ th.is-highlighted {
 
 .cell-button:focus-visible {
   position: relative;
-  z-index: 1;
   outline: 3px solid #087d91;
   outline-offset: -3px;
 }

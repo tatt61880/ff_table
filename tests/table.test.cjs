@@ -292,3 +292,17 @@ test('revealing an answer keeps the button and the next tap on the same cell', a
     assert.equal(await cell(1, 1).textContent(), '?');
   }
 });
+
+test('a keyboard focus ring scrolls behind the sticky row header', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await cell(1, 1).focus();
+  await page.keyboard.press('ArrowRight');
+  const header = await cell(1, 2).evaluate((button) => {
+    const scroller = document.getElementById('table-scroll');
+    const row = button.closest('tr').querySelector('th');
+    scroller.scrollLeft = button.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    const bounds = row.getBoundingClientRect();
+    return document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2) === row;
+  });
+  assert.ok(header);
+});
