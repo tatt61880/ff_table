@@ -450,8 +450,19 @@ footer {
     margin-top: 10px;
   }
 
+  /* 暗記中の説明文と答えで、ボタンの折り返し位置を変えない。 */
+  .calculation {
+    flex: 1 0 min(260px, 100%);
+  }
+
   .table-scroll {
     max-height: 64vh;
+  }
+}
+
+@media (width <= 350px) {
+  .selection-panel:has(.answer-button:not([hidden])) .comparison {
+    min-height: 3.2em;
   }
 }
 

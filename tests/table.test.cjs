@@ -273,3 +273,22 @@ test('pressing the same cell again toggles the answer, selecting a new one does 
   await cell(4, 7).click();
   assert.equal(await cell(4, 7).textContent(), '?');
 });
+
+test('revealing an answer keeps the button and the next tap on the same cell', async () => {
+  await page.locator('#practice-mode').check();
+  const positions = () => page.evaluate(() => ['#reveal-answer', '#table-scroll'].map((id) => {
+    const box = document.querySelector(id).getBoundingClientRect();
+    return [box.left, box.top];
+  }));
+  for (const width of [320, 390, 450, 600]) {
+    await page.setViewportSize({ width, height: 844 });
+    const before = await positions();
+    const box = await cell(1, 1).boundingBox();
+    const tap = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await tap();
+    assert.equal(await cell(1, 1).textContent(), '1');
+    assert.deepEqual(await positions(), before, `layout shift at ${width}px`);
+    await tap();
+    assert.equal(await cell(1, 1).textContent(), '?');
+  }
+});
