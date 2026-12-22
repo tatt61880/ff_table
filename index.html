@@ -17,6 +17,7 @@
 
   <script defer src="./src/header.js"></script>
   <script defer src="./src/main.js"></script>
+  <script defer src="./src/author.js"></script>
 </head>
 
 <body>
@@ -78,7 +79,9 @@
     <footer aria-labelledby="author-heading">
       <h2 id="author-heading">このツールの作者</h2>
       <div class="profile">
-        <img class="profile-icon" src="./images/tatt61880.png" width="56" height="56" alt="">
+        <button type="button" class="profile-icon" aria-label="Tattの隠し芸を再生" aria-haspopup="dialog" disabled>
+          <img src="./images/tatt61880.png" width="56" height="56" alt="">
+        </button>
         <p class="profile-name">Tatt<wbr>（たっと）</p>
 
         <ul class="profile-links">
@@ -106,6 +109,9 @@
       </div>
     </footer>
   </main>
+  <dialog id="author-animation" aria-label="作者名の61880を16進数で表すとF1B8">
+    <button type="button" aria-label="アニメーションを閉じる"><canvas aria-hidden="true"></canvas></button>
+  </dialog>
 </body>
 
 </html>

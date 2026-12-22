@@ -11,6 +11,7 @@ const assets = {
   '/': ['index.html', 'text/html'],
   '/src/header.js': ['src/header.js', 'application/javascript'],
   '/images/apple-touch-icon.png': ['images/apple-touch-icon.png', 'image/png'],
+  '/src/author.js': ['src/author.js', 'application/javascript'],
   '/src/main.js': ['src/main.js', 'application/javascript'],
   '/css/main.css': ['css/main.css', 'text/css'],
   '/images/tatt61880.png': ['images/tatt61880.png', 'image/png'],
@@ -356,4 +357,26 @@ test('scrolling updates the hovered equation until the keyboard takes over', asy
   assert.equal(await page.locator('#equation').textContent(), '2 × 5 = A');
   await cell(2, 3).hover();
   assert.equal(await page.locator('#equation').textContent(), '2 × 3 = 6');
+});
+
+test('作者の隠し芸を閉じても暗記モードの選択と答えを保つ', async () => {
+  await page.locator('#practice-mode').check();
+  await cell(15, 15).click();
+  await page.locator('#reveal-answer').click();
+  const before = await page.locator('#equation').textContent();
+  const icon = page.locator('.profile-icon');
+  const stage = page.locator('#author-animation');
+  await icon.focus();
+  await page.keyboard.press('Enter');
+  await stage.waitFor({ state: 'visible' });
+  await page.keyboard.press('Escape');
+  await stage.waitFor({ state: 'hidden' });
+  assert.ok(await icon.evaluate((button) => document.activeElement === button));
+  await icon.click();
+  await stage.locator('button').click();
+  await stage.waitFor({ state: 'hidden' });
+  assert.equal(await page.locator('#equation').textContent(), before);
+  assert.ok(await page.locator('#practice-mode').isChecked());
+  assert.equal(await cell(15, 15).textContent(), 'E1');
+  assert.equal(await cell(14, 15).textContent(), '?');
 });
