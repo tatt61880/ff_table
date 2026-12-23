@@ -30,6 +30,8 @@ Linuxでブラウザの動作に必要なライブラリが不足している場
 [Playwrightのテスト](tests/table.test.cjs) では、全マスの計算結果、暗記モードの操作、設定の復元、狭い画面や印刷時の表示などを確認します。
 依存関係は [package.json](package.json)、CIの実行環境と手順は [ワークフロー](.github/workflows/check.yml) を参照してください。
 
+公開版のヘッダーには、配信用のHTMLを生成した日付を日本時間で表示します。ローカル版は `LOCAL` と表示します。
+
 ## 作者
 
 [Tatt（たっと） @tatt61880](https://twitter.com/tatt61880)
