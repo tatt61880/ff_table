@@ -10,6 +10,7 @@ const root = join(__dirname, '..');
 const assets = {
   '/': ['index.html', 'text/html'],
   '/src/header.js': ['src/header.js', 'application/javascript'],
+  '/src/version.js': ['src/version.js', 'application/javascript'],
   '/images/apple-touch-icon.png': ['images/apple-touch-icon.png', 'image/png'],
   '/src/author.js': ['src/author.js', 'application/javascript'],
   '/src/main.js': ['src/main.js', 'application/javascript'],
