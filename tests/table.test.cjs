@@ -380,3 +380,24 @@ test('作者の隠し芸を閉じても暗記モードの選択と答えを保�
   assert.equal(await cell(15, 15).textContent(), 'E1');
   assert.equal(await cell(14, 15).textContent(), '?');
 });
+
+test('Fの段を閉じても10進数表示と選択を保つ', async () => {
+  await page.locator('.base-options label:has(input[value="10"])').click();
+  await cell(12, 15).click();
+  const before = await page.locator('#equation').textContent();
+  const logo = page.locator('.header-icon');
+  const stage = page.locator('#author-animation');
+  await logo.focus();
+  await page.keyboard.press('Enter');
+  await stage.waitFor({ state: 'visible' });
+  assert.match(await stage.getAttribute('aria-label'), /1×F＝0F.*F×F＝E1/);
+  await page.keyboard.press('Escape');
+  await stage.waitFor({ state: 'hidden' });
+  assert.ok(await logo.evaluate((button) => document.activeElement === button));
+  assert.equal(await page.locator('#equation').textContent(), before);
+  assert.equal(await cell(12, 15).textContent(), '180');
+  await page.locator('.profile-icon').click();
+  await stage.waitFor({ state: 'visible' });
+  assert.match(await stage.getAttribute('aria-label'), /F1B8/);
+  await stage.locator('button').click();
+});

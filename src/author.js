@@ -13,7 +13,7 @@
   }
   if (icon.complete) enable();
   else icon.addEventListener('load', enable, { once: true });
-  button.addEventListener('click', play);
+  button.addEventListener('click', (event) => play(event, icon, authorScene));
 
   function ease(t) {
     const u = Math.min(1, Math.max(0, t));
@@ -66,14 +66,15 @@
     ctx.restore();
   }
 
-  function play(event) {
+  function play(event, image, scene) {
     if (stage.open) return;
-    const rect = icon.getBoundingClientRect();
+    const rect = image.getBoundingClientRect();
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const reduced = motion.matches;
     const controller = new AbortController();
     const { signal } = controller;
     stage.classList.toggle('from-pointer', event.detail > 0);
+    stage.setAttribute('aria-label', scene.label);
     stage.showModal();
     const { clientWidth: width, clientHeight: height } = canvas;
     const density = Math.min(window.devicePixelRatio, 2, 2880 / Math.max(width, height));
@@ -82,8 +83,13 @@
     const scale = Math.min(width / scene.width, height / scene.height, scene.zoom);
     const left = (width - scene.width * scale) / 2;
     const top = (height - scene.height * scale) / 2;
+    const origin = {
+      x: (rect.left + rect.width / 2 - left) / scale,
+      bottom: (rect.bottom - top) / scale,
+      size: rect.width / scale,
+    };
     const start = performance.now();
-    icon.style.visibility = 'hidden';
+    image.style.visibility = 'hidden';
     stage.addEventListener('click', stop, { signal });
     stage.addEventListener('cancel', stop, { signal });
     stage.addEventListener(
@@ -120,20 +126,9 @@
       ctx.clearRect(0, 0, width + 1, height + 1);
       ctx.translate(left, top);
       ctx.scale(scale, scale);
-      ctx.save();
-      ctx.globalAlpha = amount;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const pose = draw(t);
-      ctx.restore();
-      const u = 1 - amount;
-      drawTatt(
-        pose.x * amount + ((rect.left + rect.width / 2 - left) / scale) * u,
-        pose.y * amount + ((rect.bottom - top) / scale) * u,
-        pose.size * amount + (rect.width / scale) * u,
-        pose.squash,
-        amount,
-      );
+      scene.draw(t, amount, origin);
       ctx.restore();
       frame = reduced ? setTimeout(stop, 1800) : requestAnimationFrame(tick);
     }
@@ -142,13 +137,37 @@
       if (reduced) clearTimeout(frame);
       else cancelAnimationFrame(frame);
       controller.abort();
-      icon.style.removeProperty('visibility');
+      image.style.removeProperty('visibility');
       stage.close();
       canvas.width = 0;
     }
   }
 
-  const scene = { width: 500, height: 340, zoom: 1.44, duration: 5.65, still: 4.22 };
+  const authorScene = {
+    width: 500,
+    height: 340,
+    zoom: 1.44,
+    duration: 5.65,
+    still: 4.22,
+    label: stage.getAttribute('aria-label'),
+    draw: drawAuthor,
+  };
+
+  function drawAuthor(t, amount, origin) {
+    ctx.save();
+    ctx.globalAlpha = amount;
+    const pose = draw(t);
+    ctx.restore();
+    const u = 1 - amount;
+    drawTatt(
+      pose.x * amount + origin.x * u,
+      pose.y * amount + origin.bottom * u,
+      pose.size * amount + origin.size * u,
+      pose.squash,
+      amount,
+    );
+  }
+
   const decimal = '61880';
   const hex = Number(decimal).toString(16).toUpperCase();
   const pitch = 59;
@@ -240,5 +259,76 @@
       size: 105 + 26 * finish,
       squash: 0.15 * (arrival + down) - 0.05 * hop,
     };
+  }
+
+  const stageLabel = '16進数で1×F＝0FからF×F＝E1まで。上の桁は1ずつ増え、下の桁は1ずつ減る';
+  const headerScene = { width: 490, height: 320, zoom: 1.4, duration: 6.1, still: 5.3, label: stageLabel, draw: drawHeader };
+  const header = document.querySelector('.header-icon');
+  const logo = header.querySelector('img');
+  function enableHeader() {
+    header.disabled = !logo.naturalWidth;
+  }
+  if (logo.complete) enableHeader();
+  else logo.addEventListener('load', enableHeader, { once: true });
+  header.addEventListener('click', (event) => play(event, logo, headerScene));
+
+  const upper = '#3049af';
+  const lower = '#aa2957';
+  const hexDigit = (n) => n.toString(16).toUpperCase();
+
+  function drawHeader(t, amount, origin) {
+    const phase = Math.max(0, (t - 0.62) / 0.296);
+    const n = Math.min(15, Math.floor(phase) + 1);
+    const pulse = n === 1 ? 0 : 1 - ease((phase - n + 1) / 0.6);
+    const product = hexDigit(15 * n).padStart(2, '0');
+    if (amount < 1) {
+      ctx.save();
+      ctx.globalAlpha = 1 - amount;
+      const size = origin.size * (1 - amount) + 164 * amount;
+      ctx.drawImage(
+        logo,
+        origin.x * (1 - amount) + 245 * amount - size / 2,
+        origin.bottom * (1 - amount) + 232 * amount - size,
+        size,
+        size,
+      );
+      ctx.restore();
+    }
+    ctx.globalAlpha = amount;
+    ctx.font = 'bold 60px monospace';
+    ctx.fillStyle = '#172747';
+    ctx.fillText(hexDigit(n) + ' × F =', 168, 84);
+    for (const [i, digit] of [...product].entries()) {
+      const x = 339 + 67 * i;
+      const color = i === 0 ? upper : lower;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x - 30, 39, 60, 88, 8);
+      ctx.fill();
+      ctx.fillStyle = 'white';
+      ctx.fillText(digit, x, 86 + (i === 0 ? 1 : -1) * pulse * 9);
+    }
+    // F×n = 16×(n−1) + (16−n)。積の2桁を、上の桁と下の桁に分けて残す。
+    for (let j = 1; j <= 15; j++) {
+      const x = 245 + (j - 8) * 29;
+      const digits = hexDigit(j * 15).padStart(2, '0');
+      for (const [i, digit] of [...digits].entries()) {
+        const y = 195 + 46 * i;
+        const color = i === 0 ? upper : lower;
+        ctx.fillStyle = j === n ? color : i === 0 ? '#e7ecff' : '#fdedf3';
+        ctx.beginPath();
+        ctx.roundRect(x - 13, y - 21, 26, 40, 4);
+        ctx.fill();
+        if (j <= n) {
+          ctx.fillStyle = j === n ? '#ffffff' : color;
+          ctx.font = 'bold 26px monospace';
+          ctx.fillText(digit, x, y + 1);
+        }
+      }
+    }
+    if (n === 15) {
+      sparkle(454, 45, 11, (t - 4.76) / 0.78);
+      sparkle(319, 20, 9, (t - 4.9) / 0.7);
+    }
   }
 })();

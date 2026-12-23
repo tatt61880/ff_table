@@ -436,6 +436,7 @@ td.is-selected .cell-button {
   background-color: #ffffff;
 }
 
+.header-icon,
 .profile-icon,
 #author-animation button {
   display: block;
@@ -445,11 +446,20 @@ td.is-selected .cell-button {
   border-radius: 0;
 }
 
+.header-icon img {
+  display: block;
+}
+
+.header-icon:focus-visible {
+  outline-offset: -2px;
+}
+
 .profile-icon {
   grid-row: span 2;
   width: 56px;
 }
 
+.header-icon:disabled,
 .profile-icon:disabled {
   cursor: default;
   opacity: 1;
