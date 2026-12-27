@@ -584,6 +584,13 @@ td.is-selected .cell-button {
   object-fit: contain;
 }
 
+@media (forced-colors: active) {
+  .profile-links img {
+    forced-color-adjust: none;
+    background-color: #ffffff;
+  }
+}
+
 .profile-links a {
   display: inline-flex;
   gap: 0.2em;
