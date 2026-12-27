@@ -34,7 +34,7 @@ Linuxでブラウザの動作に必要なライブラリが不足している場
 
 ## 作者
 
-[Tatt（たっと） @tatt61880](https://twitter.com/tatt61880)
+[Tatt（たっと） @tatt61880](https://x.com/tatt61880)
 
 ## 作者欄のロゴ
 
