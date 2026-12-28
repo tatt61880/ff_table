@@ -504,7 +504,7 @@ td.is-selected .cell-button {
 
 .profile-icon {
   grid-row: span 2;
-  width: 56px;
+  width: 100px;
 }
 
 .header-icon:disabled,
@@ -632,6 +632,7 @@ td.is-selected .cell-button {
   .profile-icon {
     grid-row: auto;
     justify-self: end;
+    width: 56px;
   }
 
   .profile-links {
