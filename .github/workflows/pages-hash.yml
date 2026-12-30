@@ -10,7 +10,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check.yml
+
   build:
+    needs: check
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -27,9 +33,6 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: '24'
-
-      - name: Test deployment date
-        run: node --test tests/set-deploy-date.test.cjs
 
       # 配信用に dist を作る（ソースはそのまま）
       - name: Prepare dist
@@ -54,7 +57,7 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     permissions:
       pages: write

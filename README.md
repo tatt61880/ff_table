@@ -27,6 +27,7 @@ npm test
 Linuxでブラウザの動作に必要なライブラリが不足している場合は、`npx playwright install --with-deps chromium` を使用してください。
 
 `npm run lint` は静的検査に加えて自動修正と整形も行います。
+`npm run lint:check` はファイルを書き換えずに検査します。GitHub Pages には、整形チェックとブラウザーテストを含む検査に合格したコミットだけを公開します。
 [Playwrightのテスト](tests/table.test.cjs) では、全マスの計算結果、暗記モードの操作、設定の復元、狭い画面や印刷時の表示などを確認します。
 依存関係は [package.json](package.json)、CIの実行環境と手順は [ワークフロー](.github/workflows/check.yml) を参照してください。
 

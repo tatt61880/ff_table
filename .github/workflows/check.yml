@@ -1,7 +1,11 @@
 name: Check table
 
 on:
+  workflow_call:
   push:
+    # main のプッシュ時は Pages ワークフローから呼び出す。
+    branches-ignore: ['main']
+    tags: ['**']
   pull_request:
 
 permissions:
@@ -17,7 +21,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npm run lint
+      - run: npm run lint:check
       - run: git diff --exit-code
       - run: npx playwright install --with-deps chromium
       - run: npm test
