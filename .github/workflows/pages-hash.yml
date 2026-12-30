@@ -2,21 +2,39 @@ name: Deploy to GitHub Pages (filename-hash)
 
 on:
   push:
-    branches: ['main']
+  pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: 'pages'
+  # 公開を伴わない検査が進行中のデプロイを取り消さないようにする。
+  group: >-
+    ${{ (github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+        && 'pages' || format('check-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
   check:
     permissions:
       contents: read
-    uses: ./.github/workflows/check.yml
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint:check
+      - run: git diff --exit-code
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
 
   build:
     needs: check
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: read
