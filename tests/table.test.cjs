@@ -16,9 +16,9 @@ const assets = {
   '/src/main.js': ['src/main.js', 'application/javascript'],
   '/css/main.css': ['css/main.css', 'text/css'],
   '/images/tatt61880.png': ['images/tatt61880.png', 'image/png'],
-  '/images/x.svg': ['images/x.svg', 'image/svg+xml'],
-  '/images/bluesky.svg': ['images/bluesky.svg', 'image/svg+xml'],
-  '/images/github.svg': ['images/github.svg', 'image/svg+xml'],
+  '/images/social/x.svg': ['images/social/x.svg', 'image/svg+xml'],
+  '/images/social/bluesky.svg': ['images/social/bluesky.svg', 'image/svg+xml'],
+  '/images/social/github.svg': ['images/social/github.svg', 'image/svg+xml'],
   '/images/favicon.png': ['images/favicon.png', 'image/png'],
 };
 const settingKey = 'ff-table-settings-v1';
@@ -256,7 +256,7 @@ test('works when opened directly without a server or internet', async () => {
     .evaluateAll((images) => images.map((image) => (image.complete && image.naturalWidth > 0 ? image.currentSrc : null)));
   assert.deepEqual(
     logos,
-    ['x.svg', 'bluesky.svg', 'github.svg'].map((name) => pathToFileURL(join(root, 'images', name)).href),
+    ['x.svg', 'bluesky.svg', 'github.svg'].map((name) => pathToFileURL(join(root, 'images', 'social', name)).href),
   );
   assert.equal(await cell(15, 15).textContent(), 'E1');
   await page.locator('#practice-mode').check();
