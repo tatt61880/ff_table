@@ -22,7 +22,8 @@ html {
 }
 
 body {
-  margin: 0;
+  max-width: 850px;
+  margin: 0 auto;
 }
 
 button,
@@ -59,9 +60,7 @@ a:focus-visible {
 }
 
 #contents {
-  max-width: 850px;
   padding: 0 24px 24px;
-  margin: auto;
 }
 
 .toolbar,
@@ -704,8 +703,11 @@ td.is-selected .cell-button {
     background: #ffffff;
   }
 
-  #contents {
+  body {
     max-width: none;
+  }
+
+  #contents {
     padding: 0;
   }
 

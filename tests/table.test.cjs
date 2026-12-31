@@ -14,6 +14,7 @@ const assets = {
   '/images/apple-touch-icon.png': ['images/apple-touch-icon.png', 'image/png'],
   '/src/author.js': ['src/author.js', 'application/javascript'],
   '/src/main.js': ['src/main.js', 'application/javascript'],
+  '/css/breadcrumbs.css': ['css/breadcrumbs.css', 'text/css'],
   '/css/main.css': ['css/main.css', 'text/css'],
   '/images/tatt61880.png': ['images/tatt61880.png', 'image/png'],
   '/images/social/x.svg': ['images/social/x.svg', 'image/svg+xml'],
@@ -199,6 +200,15 @@ test('invalid or unavailable localStorage cannot break the table', async () => {
   await page.reload();
   await page.locator('.base-options label:has(input[value="10"])').click();
   assert.equal(await cell(15, 15).textContent(), '225');
+});
+
+test('スマホではヘッダーを画面幅に広げ、パンくずと表にそれぞれの余白を保つ', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const header = await page.locator('.page-header').boundingBox();
+  assert.equal(header.x, 0);
+  assert.equal(header.width, 390);
+  assert.equal((await page.locator('.breadcrumbs').boundingBox()).x, 10);
+  assert.equal((await page.locator('#table-app').boundingBox()).x, 12);
 });
 
 test('narrow layouts scroll the table, keep headers visible, and never overflow the page', async () => {
