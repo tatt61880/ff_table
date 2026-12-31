@@ -74,9 +74,13 @@ test('every product is correct in both bases, with and without zero', async () =
     await page.locator(`.base-options label:has(input[value="${base}"])`).click();
     for (const includeZero of [false, true]) {
       await page.locator('#include-zero').setChecked(includeZero);
-      const values = await page.locator('.cell-button').evaluateAll((buttons) => buttons.map((button) => ({
-        row: Number(button.dataset.row), column: Number(button.dataset.column), text: button.textContent,
-      })));
+      const values = await page.locator('.cell-button').evaluateAll((buttons) =>
+        buttons.map((button) => ({
+          row: Number(button.dataset.row),
+          column: Number(button.dataset.column),
+          text: button.textContent,
+        })),
+      );
       const count = includeZero ? 16 : 15;
       assert.equal(values.length, count * count);
       assert.equal(new Set(values.map(({ row, column }) => `${row},${column}`)).size, count * count);
@@ -129,7 +133,11 @@ test('keyboard navigation has a single tab stop and clamps at table boundaries',
 test('practice hides visual and accessible answers, reveals only one, and resets on movement', async () => {
   await page.locator('#practice-mode').check();
   assert.ok((await page.locator('.cell-button').allTextContents()).every((text) => text === '?'));
-  assert.ok((await page.locator('.cell-button').evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')))).every((text) => text.endsWith('= ?')));
+  assert.ok(
+    (await page.locator('.cell-button').evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')))).every((text) =>
+      text.endsWith('= ?'),
+    ),
+  );
   await cell(10, 11).click();
   assert.equal(await page.locator('#equation').textContent(), 'A × B = ?');
   await cell(15, 15).hover();
@@ -182,7 +190,11 @@ test('invalid or unavailable localStorage cannot break the table', async () => {
     assert.equal(await cell(15, 15).textContent(), 'E1');
   }
   await page.addInitScript(() => {
-    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } });
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Blocked', 'SecurityError');
+      },
+    });
   });
   await page.reload();
   await page.locator('.base-options label:has(input[value="10"])').click();
@@ -205,11 +217,18 @@ test('narrow layouts scroll the table, keep headers visible, and never overflow 
       const columnHead = document.querySelector('thead th:last-child').getBoundingClientRect();
       const target = document.querySelector('button[data-row="15"][data-column="15"]').getBoundingClientRect();
       return {
-        pageWidth: document.documentElement.scrollWidth, viewport: window.innerWidth,
-        scrollWidth: scroll.scrollWidth, clientWidth: scroll.clientWidth,
-        headerLeft: rowHead.left, headerTop: columnHead.top,
-        left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom,
-        targetRight: target.right, targetBottom: target.bottom,
+        pageWidth: document.documentElement.scrollWidth,
+        viewport: window.innerWidth,
+        scrollWidth: scroll.scrollWidth,
+        clientWidth: scroll.clientWidth,
+        headerLeft: rowHead.left,
+        headerTop: columnHead.top,
+        left: bounds.left,
+        top: bounds.top,
+        right: bounds.right,
+        bottom: bounds.bottom,
+        targetRight: target.right,
+        targetBottom: target.bottom,
       };
     });
     assert.ok(dimensions.pageWidth <= dimensions.viewport, `page overflow at ${width}px`);
@@ -232,10 +251,13 @@ test('works when opened directly without a server or internet', async () => {
   // WebKit の setOffline(true) は file: の読み込みも止めるため、HTTP(S) の遮断だけで確認する。
   if (browser.browserType().name() !== 'webkit') await context.setOffline(true);
   await page.goto(pathToFileURL(join(root, 'index.html')).href);
-  const logos = await page.locator('.profile-links .account img').evaluateAll((images) =>
-    images.map((image) => image.complete && image.naturalWidth > 0 ? image.currentSrc : null)
+  const logos = await page
+    .locator('.profile-links .account img')
+    .evaluateAll((images) => images.map((image) => (image.complete && image.naturalWidth > 0 ? image.currentSrc : null)));
+  assert.deepEqual(
+    logos,
+    ['x.svg', 'bluesky.svg', 'github.svg'].map((name) => pathToFileURL(join(root, 'images', name)).href),
   );
-  assert.deepEqual(logos, ['x.svg', 'bluesky.svg', 'github.svg'].map((name) => pathToFileURL(join(root, 'images', name)).href));
   assert.equal(await cell(15, 15).textContent(), 'E1');
   await page.locator('#practice-mode').check();
   assert.equal(await cell(15, 15).textContent(), '?');
@@ -249,8 +271,10 @@ test('print layout includes the entire table without an inner scroll area', asyn
   assert.equal(await page.locator('.subtitle').textContent(), '10進数の掛け算表');
   assert.match(await page.locator('.intro').textContent(), /0〜15の掛け算/);
   const dimensions = await page.locator('#table-scroll').evaluate((element) => ({
-    height: element.clientHeight, content: element.scrollHeight,
-    width: element.clientWidth, contentWidth: element.scrollWidth,
+    height: element.clientHeight,
+    content: element.scrollHeight,
+    width: element.clientWidth,
+    contentWidth: element.scrollWidth,
   }));
   assert.equal(dimensions.height, dimensions.content);
   assert.equal(dimensions.width, dimensions.contentWidth);
@@ -295,10 +319,13 @@ test('pressing the same cell again toggles the answer, selecting a new one does 
 
 test('revealing an answer keeps the button and the next tap on the same cell', async () => {
   await page.locator('#practice-mode').check();
-  const positions = () => page.evaluate(() => ['#reveal-answer', '#table-scroll'].map((id) => {
-    const box = document.querySelector(id).getBoundingClientRect();
-    return [box.left, box.top];
-  }));
+  const positions = () =>
+    page.evaluate(() =>
+      ['#reveal-answer', '#table-scroll'].map((id) => {
+        const box = document.querySelector(id).getBoundingClientRect();
+        return [box.left, box.top];
+      }),
+    );
   for (const width of [320, 390, 450, 600]) {
     await page.setViewportSize({ width, height: 844 });
     const before = await positions();
@@ -330,11 +357,12 @@ test('toggling zero keeps a selected cell in place inside the scroller', async (
   await page.setViewportSize({ width: 390, height: 640 });
   await cell(1, 1).focus();
   await page.keyboard.press('Control+End');
-  const position = () => cell(15, 15).evaluate((button) => {
-    const view = document.getElementById('table-scroll').getBoundingClientRect();
-    const box = button.getBoundingClientRect();
-    return [box.right - view.left, box.bottom - view.top];
-  });
+  const position = () =>
+    cell(15, 15).evaluate((button) => {
+      const view = document.getElementById('table-scroll').getBoundingClientRect();
+      const box = button.getBoundingClientRect();
+      return [box.right - view.left, box.bottom - view.top];
+    });
   const before = await position();
   for (const checked of [true, false]) {
     await page.locator('#include-zero').setChecked(checked);
@@ -346,10 +374,11 @@ test('toggling zero keeps a selected cell in place inside the scroller', async (
 test('scrolling updates the hovered equation until the keyboard takes over', async () => {
   await page.setViewportSize({ width: 390, height: 844 });
   await cell(2, 2).hover();
-  const scroll = (left) => page.locator('#table-scroll').evaluate(async (view, value) => {
-    view.scrollLeft = value;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  }, left);
+  const scroll = (left) =>
+    page.locator('#table-scroll').evaluate(async (view, value) => {
+      view.scrollLeft = value;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }, left);
   await scroll(76);
   assert.equal(await page.locator('#equation').textContent(), '2 × 4 = 8');
   await cell(2, 4).focus();
