@@ -469,9 +469,13 @@ td.is-selected .cell-button {
 }
 
 #author-heading {
-  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
   margin: 12px 0 0;
-  font-size: 1.15rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
   color: #000055;
   background-color: #e8edff;
 }
