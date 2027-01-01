@@ -110,10 +110,8 @@ h1 {
 }
 
 #page-title {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  align-items: center;
+  display: block;
+  align-content: center;
   min-height: 40px;
   color: inherit;
   text-decoration: none;
@@ -169,8 +167,10 @@ h1 {
 }
 
 .subtitle {
+  display: inline-block;
   font-size: 0.8125rem;
   font-weight: 500;
+  vertical-align: middle;
 }
 
 .intro {
